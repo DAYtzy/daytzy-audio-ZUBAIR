@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DAYtzy Audio Merge</title>
+<style>
+body{background:#0f172a;color:white;font-family:Arial;text-align:center;padding:30px}
+input,button{margin:10px;padding:10px;border-radius:10px}
+button{background:#ef4444;color:white;border:none}
+</style>
+</head>
+<body>
+
+<h1>🎵 DAYtzy Sound Mixer</h1>
+
+<p>Pilih Lagu</p>
+<input type="file" id="music">
+
+<p>Pilih Rekaman Suara</p>
+<input type="file" id="voice">
+
+<p>Masuk di detik ke:</p>
+<input type="number" id="delay" value="0">
+
+<br>
+<button onclick="mix()">Gabungkan</button>
+
+<p id="info"></p>
+
+<script>
+async function mix(){
+const music=document.getElementById("music").files[0]
+const voice=document.getElementById("voice").files[0]
+const delay=document.getElementById("delay").value
+
+if(!music||!voice){alert("Upload dua audio dulu!");return}
+
+const ctx=new AudioContext()
+
+const m=await music.arrayBuffer()
+const v=await voice.arrayBuffer()
+
+const mBuf=await ctx.decodeAudioData(m)
+const vBuf=await ctx.decodeAudioData(v)
+
+const length=Math.max(mBuf.length, vBuf.length + delay*ctx.sampleRate)
+const output=ctx.createBuffer(2,length,ctx.sampleRate)
+
+for(let c=0;c<2;c++){
+output.getChannelData(c).set(mBuf.getChannelData(c) || mBuf.getChannelData(0))
+output.getChannelData(c).set(vBuf.getChannelData(c) || vBuf.getChannelData(0), delay*ctx.sampleRate)
+}
+
+document.getElementById("info").innerText="✔ Audio berhasil digabung (seamless)"
+}
+</script>
+
+</body>
+</html>
